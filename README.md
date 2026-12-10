@@ -2,14 +2,16 @@
 
 Backend and server systems for *THE VILLAGE (Soul Hunt)*, a 15-player Solo / 5x3 Team Battle Royale game built in Luau on Roblox Studio.
 
-## Team Split (2 Developers)
+## Team (5 People)
 
-We split the project into two clear parts:
+This was a 5-person cross-functional team project:
 
-* **My part (Backend, Match Flow & Economy)**: Server setup (Lobby vs Match Server), party and matchmaking, match timer/loop, DataStore saving and session locking, shop and Robux purchases, quests, chests, wandering merchant, crafting/inventory, map switching, safe spawning, and lobby/shop/inventory UI wiring.
-* **Teammate's part (Combat & Zone)**: Combat engine (`combatsystem`), 7-class skills and VFX, weapon skins, and the shrinking zone / Demon Realm visuals (`ZoneService`, `DemonRealmClient`).
+* **Backend & Core Systems Dev (Me)**: Server setup (Lobby vs Match Server), party and matchmaking, match timer/loop, DataStore saving and session locking, shop and Robux purchases, quests, chests, wandering merchant, crafting/inventory, map switching, safe spawning, and wiring shop/lobby/inventory UIs to the server.
+* **Combat & Zone Dev (1)**: Combat engine (`combatsystem`), 7-class skills and VFX, weapon skins, and the shrinking zone / Demon Realm visuals (`ZoneService`, `DemonRealmClient`).
+* **UX/UI Designer & Project Lead (1)**: UI art, screen layouts, visual direction, and overall project coordination.
+* **3D Modelers & Animators (2)**: Character, weapon, item, and map 3D models along with animations.
 
-Both parts connect through a few shared touchpoints: `KillTrackerService.TagHit` (sends combat damage to match scoring), `SecondaryStatsService` (applies gear multipliers), and player attributes (`EquippedClass`, `PlayerInGameMode`, `MatchMode`, `TeamId`).
+The two engineering parts connect through a few shared touchpoints: `KillTrackerService.TagHit` (links combat hits to match scoring), `SecondaryStatsService` (applies gear multipliers), and player attributes (`EquippedClass`, `PlayerInGameMode`, `MatchMode`, `TeamId`).
 
 ---
 
@@ -26,7 +28,7 @@ flowchart LR
     Lobby["Main Lobby Server\n(Party, Matchmaking, Shop, Quests)"]
     Match["Reserved Match Server\n(MatchLoop, Map, Loot, Rewards)"]
     DS[("DataStoreService\nPlayerData_v1")]
-    MS["MarketplaceService\n(GamePasses & Receipts)"]
+    MS["MarketplaceService\nGamePasses & Receipts"]
 
     Client <--> Lobby
     Lobby <--> MS
