@@ -106,7 +106,22 @@ flowchart LR
 
 ---
 
-## Code Map (Where to Read)
+## Sanitized Code Samples (`samples/`)
+
+To protect the live game's economy balance, Marketplace IDs, and anti-exploit checks, the full production Place is kept private. The `samples/` directory provides sanitized excerpts demonstrating the core backend patterns used in production:
+
+| Sample File | Pattern Demonstrated |
+| :--- | :--- |
+| [`samples/TestEnv.luau`](samples/TestEnv.luau) | Studio / Cloud Team Test vs. Live Reserved Server detection |
+| [`samples/FrameworkBootstrap_DualMode.luau`](samples/FrameworkBootstrap_DualMode.luau) | Dual-mode orchestrator (`Main Lobby` vs. `Reserved Match Server`) |
+| [`samples/PlayerData_SessionLock.luau`](samples/PlayerData_SessionLock.luau) | Atomic `UpdateAsync` session locking, lock wait, and stale-lock recovery |
+| [`samples/ShopService_IdempotentReceipt.luau`](samples/ShopService_IdempotentReceipt.luau) | Rate-limited purchase validation and idempotent `ProcessReceipt` handling |
+
+---
+
+## Full Architecture Map (Private Production Hierarchy)
+
+> Reference map of the complete private Roblox Studio hierarchy (`ServerScriptService`, `ReplicatedStorage`, `StarterPlayer`, `StarterGui`). Publicly readable sanitized code lives in [`samples/`](samples/).
 
 ### Server (`ServerScriptService`)
 | Path | Responsibility |
@@ -160,4 +175,3 @@ flowchart LR
 ## Author
 **Chatchawan**
 * GitHub: [github.com/Petcher0](https://github.com/Petcher0)
-
