@@ -1,7 +1,6 @@
 --!strict
--- ShopService (Sanitized Sample): Server-authoritative purchases & idempotent receipt handling.
--- Proprietary catalog entries, real Marketplace IDs, and internal pricing have been replaced with mocks.
-
+-- ShopService (excerpt): server purchase validation & ProcessReceipt deduplication.
+-- Real product IDs and prices are omitted; MOCK_CATALOG stands in for ShopCatalog/ShopProducts.
 local Players = game:GetService("Players")
 local MarketplaceService = game:GetService("MarketplaceService")
 
@@ -14,7 +13,6 @@ export type CatalogItem = {
 	ProductId: number?,
 }
 
--- Placeholder catalog (replaces live ShopCatalog / ShopProducts modules)
 local MOCK_CATALOG: { [string]: CatalogItem } = {
 	["Class:Example"] = { Key = "Class:Example", Name = "Example Class", CurrencyPrice = 500, ProductId = nil },
 	["Bundle:Example"] = { Key = "Bundle:Example", Name = "Example Bundle", CurrencyPrice = nil, ProductId = 123456789 },
@@ -34,13 +32,11 @@ Players.PlayerRemoving:Connect(function(player)
 	lastRequestAt[player] = nil
 end)
 
--- Example server-authoritative purchase handler (wired to a RemoteFunction in production)
 local function handleBuyRequest(player: Player, itemKey: any, currency: any): (boolean, string)
 	if type(itemKey) ~= "string" or #itemKey > 80 or (currency ~= "Currency" and currency ~= "Robux") then
 		return false, "INVALID_REQUEST"
 	end
 
-	-- Per-player rate limit
 	local now = os.clock()
 	if now - (lastRequestAt[player] or 0) < REQUEST_COOLDOWN then
 		return false, "TOO_FAST"
@@ -57,7 +53,6 @@ local function handleBuyRequest(player: Player, itemKey: any, currency: any): (b
 		if not price then
 			return false, "NOT_SOLD_FOR_CURRENCY"
 		end
-		-- In production: check save loaded, check not already owned, deduct server-side currency, grant & SaveSoon()
 		return true, "UNLOCKED " .. item.Name
 	end
 
@@ -68,7 +63,6 @@ local function handleBuyRequest(player: Player, itemKey: any, currency: any): (b
 	return false, "NOT_FOR_SALE"
 end
 
--- Idempotent Developer Product handler
 MarketplaceService.ProcessReceipt = function(receipt)
 	local key = keyByProduct[receipt.ProductId]
 	local item = if key then MOCK_CATALOG[key] else nil
@@ -81,16 +75,12 @@ MarketplaceService.ProcessReceipt = function(receipt)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
-	-- Deduplicate: if this PurchaseId was already recorded, do not grant again
 	if PlayerData.HasReceipt(player, receipt.PurchaseId) then
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 
-	-- Grant item (or refund in-game currency if already owned via another path)
-	-- PlayerData.Grant(player, item.Key)
-
-	-- Persist receipt ID and flush immediately before confirming transaction
 	PlayerData.AddReceipt(player, receipt.PurchaseId)
+	-- flush before granting so Roblox retries if the DataStore write fails
 	if not PlayerData.SaveNow(player, false) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
