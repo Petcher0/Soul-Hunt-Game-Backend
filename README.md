@@ -153,3 +153,11 @@ flowchart LR
 ## Tech Stack
 * **Language**: Luau (`--!strict` type checking on core services)
 * **Platform APIs**: `DataStoreService`, `TeleportService`, `MarketplaceService`, `Players`, `RunService`
+* * **Tools & Workflow**: Roblox Studio, MCP-assisted development
+
+---
+
+## Author
+**Chatchawan**
+* GitHub: [github.com/Petcher0](https://github.com/Petcher0)
+
