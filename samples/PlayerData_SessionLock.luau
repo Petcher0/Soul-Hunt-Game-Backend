@@ -1,16 +1,14 @@
 --!strict
--- PlayerData (Sanitized Sample): Session-locked DataStore persistence.
--- Prevents race conditions and data overwrites when players transition between Lobby and Match servers.
-
+-- PlayerData (excerpt): DataStore save with session locking across Lobby / Match servers.
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 
-local STORE_NAME = "PlayerData_Example" -- Sanitized placeholder name
+local STORE_NAME = "PlayerData_Example"
 local START_CURRENCY = 1000
 local AUTOSAVE_INTERVAL = 120
 local SAVE_DELAY = 4
-local LOCK_STALE_SECONDS = 300 -- Take over locks left behind by crashed servers
-local LOCK_WAIT_SECONDS = 30 -- Wait window for an active previous server to finish saving
+local LOCK_STALE_SECONDS = 300 -- assume old server crashed if lock is older than this
+local LOCK_WAIT_SECONDS = 30
 local RECEIPTS_KEPT = 100
 
 export type SaveData = {
@@ -54,7 +52,7 @@ local function writeData(player: Player, s: SessionState, releaseLock: boolean):
 	local lockLost = false
 	local ok, err = pcall(function()
 		(store :: DataStore):UpdateAsync("u" .. player.UserId, function(old: any)
-			-- Guard: never overwrite if another server legitimately took ownership of the session
+			-- another server took over the session; abort so we never overwrite newer progress
 			if type(old) == "table" and type(old.Session) == "table" and old.Session.Job ~= game.JobId then
 				lockLost = true
 				return nil
@@ -102,7 +100,7 @@ function PlayerData.Load(player: Player): boolean
 					local lockAge = os.time() - (tonumber(old.Session.T) or 0)
 					if otherJob ~= game.JobId and lockAge < LOCK_STALE_SECONDS then
 						blockedByOtherServer = true
-						return nil -- Abort write and wait for previous server to release lock
+						return nil
 					end
 				end
 
