@@ -100,6 +100,7 @@ To keep the live game's economy numbers, Marketplace IDs, map coordinates, and f
 ## Built With
 * **Language**: Luau (`--!strict` on core server scripts)
 * **Roblox APIs**: `DataStoreService`, `TeleportService`, `MarketplaceService`, `Players`, `RunService`
+* **Tools**: Roblox Studio, GitHub
 
 ---
 
