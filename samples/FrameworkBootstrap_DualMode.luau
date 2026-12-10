@@ -1,7 +1,4 @@
 --!strict
--- FrameworkBootstrap (Sanitized Architecture Sample)
--- Runs a single codebase in two modes: Main Lobby Coordinator or Reserved Match Server.
-
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +18,7 @@ local isReservedMatchServer = false
 local serverMatchMode = "Solo"
 local serverMapId: string? = nil
 
--- Identify genuine match servers via TeleportData (avoiding false positives from Cloud Team Test)
+-- Check TeleportData instead of PrivateServerId alone because Cloud Team Test shares the same signature
 if not RunService:IsStudio() and game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0 then
 	local first = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
 	local ok, joinData = pcall(function()
@@ -44,7 +41,6 @@ if not RunService:IsStudio() and game.PrivateServerId ~= "" and game.PrivateServ
 end
 
 if isReservedMatchServer then
-	-- Match Server Mode: apply map, assign team spawns, and start match services
 	if serverMapId then
 		MapService.ApplyMap(serverMapId)
 	end
@@ -92,7 +88,6 @@ if isReservedMatchServer then
 	KillTrackerService.Init()
 	MatchLoopService.StartMatch()
 else
-	-- Main Lobby Mode: party management, matchmaking queue, and global map rotation sync
 	MapService.StartRotationSync()
 	PartyService.Init()
 	MatchmakingService.Init()
